@@ -10,6 +10,7 @@ Android 10+ forbids `execve` of binaries located in app data, so the stock TorrS
 
 ```c
 char* TSStart(int port, char* dataDir, char* logPath);
+char* TSStartAddr(int port, char* dataDir, char* logPath, char* listenIP);
 char* TSStop(void);
 int   TSIsRunning(void);
 ```
@@ -18,7 +19,8 @@ int   TSIsRunning(void);
 - `TSStop` stops the server; returns `""`.
 - `TSIsRunning` returns 1 if running, else 0.
 - Returned strings are `malloc`ed C strings (leaking one tiny string per call is acceptable).
-- Binds loopback only. stdout/stderr of the host are never redirected. Bonjour/mDNS is off. Start/stop/start again in the same process is supported.
+- `TSStartAddr` is `TSStart` with an explicit listen address: `"127.0.0.1"` (loopback only) or `"0.0.0.0"` (every interface). The server has no authentication, so `0.0.0.0` lets anyone on the network use it. An invalid address returns an error.
+- `TSStart` binds loopback only. stdout/stderr of the host are never redirected. Bonjour/mDNS is off. Start/stop/start again in the same process is supported.
 
 Python example: see `wrapper/ctypes_smoke_test.py`.
 
