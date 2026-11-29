@@ -1,0 +1,16 @@
+diff --git a/server/settings/db.go b/server/settings/db.go
+index add19b7..3cf2696 100644
+--- a/server/settings/db.go
++++ b/server/settings/db.go
+@@ -39,6 +39,11 @@ func (v *TDB) CloseDB() {
+ 		v.db.Close()
+ 		v.db = nil
+ 	}
++	// Drop the cached singleton so a later Start() reopens the database
++	// instead of reusing this closed handle (in-process restart).
++	if globalBboltDB == v {
++		globalBboltDB = nil
++	}
+ }
+ 
+ func (v *TDB) Get(xpath, name string) []byte {

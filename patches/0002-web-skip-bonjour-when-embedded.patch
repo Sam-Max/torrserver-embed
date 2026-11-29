@@ -1,0 +1,27 @@
+diff --git a/server/settings/settings.go b/server/settings/settings.go
+index 2b3e84c..e4d91af 100644
+--- a/server/settings/settings.go
++++ b/server/settings/settings.go
+@@ -82,6 +82,9 @@ var (
+ 	Embedded bool
+ 	// EmbeddedStop is set by server.Start to stop the engine without os.Exit.
+ 	EmbeddedStop func()
++	// NoBonjour disables Bonjour/mDNS advertising even when enabled in settings
++	// (set by embedded hosts such as the Android shared library).
++	NoBonjour bool
+ )
+ 
+ func InitSets(readOnly, searchWA bool) error {
+diff --git a/server/web/server.go b/server/web/server.go
+index 2498bb3..465f65d 100644
+--- a/server/web/server.go
++++ b/server/web/server.go
+@@ -115,7 +115,7 @@ func Start() error {
+ 	if settings.BTsets.EnableDLNA {
+ 		dlna.Start()
+ 	}
+-	if settings.BTsets.EnableBonjour {
++	if settings.BTsets.EnableBonjour && !settings.NoBonjour {
+ 		bonjour.Start()
+ 	}
+ 
