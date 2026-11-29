@@ -19,7 +19,10 @@ import (
 var (
 	mu      sync.Mutex
 	running bool
-	logFile *os.File
+	// generation identifies the current run so a finished run's watcher
+	// goroutine never clears the state of a newer one.
+	generation int
+	logFile    *os.File
 )
 
 //export TSStart
@@ -72,10 +75,14 @@ func startOn(port int, dir string, logPathStr string, listenIP string) *C.char {
 		return C.CString(err.Error())
 	}
 	running = true
+	generation++
+	gen := generation
 	go func() {
 		server.WaitServer()
 		mu.Lock()
-		running = false
+		if generation == gen {
+			running = false
+		}
 		mu.Unlock()
 	}()
 	return C.CString("")
@@ -88,6 +95,11 @@ func TSStop() *C.char {
 	mu.Unlock()
 	if wasRunning {
 		server.Stop()
+		// Stop is synchronous: clear the state now so an immediate
+		// TSStart/TSStartAddr (e.g. a listen address change) succeeds.
+		mu.Lock()
+		running = false
+		mu.Unlock()
 	}
 	return C.CString("")
 }
